@@ -1,8 +1,8 @@
 package com.example.newdoctorapp.Model;
 
 public enum Role {
-    ADMIN,
     MEDECIN_GENERALISTE,
+    MEDECIN_SPECIALISTE,
     INFIRMIER,
-    SPECIALISTE
+    ADMIN
 }

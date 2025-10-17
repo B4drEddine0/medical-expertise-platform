@@ -24,7 +24,7 @@ public class MedecinSpecialiste extends User {
 
     public MedecinSpecialiste() {
         super();
-        setRole(Role.SPECIALISTE);
+        setRole(Role.MEDECIN_SPECIALISTE);
     }
 
     // Getters and setters
