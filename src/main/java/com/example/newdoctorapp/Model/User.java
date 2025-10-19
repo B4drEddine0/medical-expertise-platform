@@ -41,10 +41,9 @@ public class User {
         this.createdAt = LocalDateTime.now();
     }
 
-    public void setPassword(String plainPassword) {
-        this.password = hashPassword(plainPassword);
+    public void setPassword(String password) {
+        this.password = password;
     }
-
     public boolean checkPassword(String plainPassword) {
         return hashPassword(plainPassword).equals(this.password);
     }

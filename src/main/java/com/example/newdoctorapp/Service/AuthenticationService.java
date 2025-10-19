@@ -2,8 +2,9 @@ package com.example.newdoctorapp.Service;
 
 import com.example.newdoctorapp.DAO.UserDAO;
 import com.example.newdoctorapp.Model.User;
-import jakarta.persistence.NoResultException;
-import java.time.LocalDateTime;
+import org.mindrot.jbcrypt.BCrypt;
+
+import java.util.Optional;
 
 public class AuthenticationService {
     private final UserDAO userDAO;
@@ -12,25 +13,36 @@ public class AuthenticationService {
         this.userDAO = new UserDAO();
     }
 
-    public User login(String email, String password) {
-        try {
-            User user = userDAO.findByEmail(email);
-            if (user != null && user.checkPassword(password)) {
-                user.setLastLogin(LocalDateTime.now());
-                userDAO.update(user);
-                return user;
-            }
-            return null;
-        } catch (NoResultException e) {
+    public User authenticate(String email, String password) {
+        Optional<User> userOpt = userDAO.findByEmail(email);
+
+        if (!userOpt.isPresent()) {
             return null;
         }
+
+        User user = userOpt.get();
+
+
+        if (BCrypt.checkpw(password, user.getPassword())) {
+            return user;
+        }
+
+        return null;
     }
 
-    public boolean isEmailAvailable(String email) {
-        return userDAO.findByEmail(email) == null;
+    public User register(User user) {
+        if (userDAO.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
+
+        // Hash the password before saving
+        String hashedPassword = BCrypt.hashpw(user.getPassword(), BCrypt.gensalt());
+        user.setPassword(hashedPassword);
+
+        return userDAO.save(user);
     }
 
-    public void logout(User user) {
-
+    public void close() {
+        userDAO.close();
     }
 }

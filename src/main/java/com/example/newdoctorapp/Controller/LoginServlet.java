@@ -1,6 +1,5 @@
 package com.example.newdoctorapp.Controller;
 
-import com.example.newdoctorapp.Model.Role;
 import com.example.newdoctorapp.Model.User;
 import com.example.newdoctorapp.Service.AuthenticationService;
 import javax.servlet.ServletException;
@@ -32,46 +31,25 @@ public class LoginServlet extends HttpServlet {
             throws ServletException, IOException {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
-        String rememberMe = request.getParameter("rememberMe");
 
-        User user = authService.login(email, password);
+        try {
+            User user = authService.authenticate(email, password);
 
-        if (user != null) {
-            HttpSession session = request.getSession();
-            session.setAttribute("user", user);
-            session.setAttribute("userId", user.getId());
-            session.setAttribute("userRole", user.getRole());
-            session.setMaxInactiveInterval(30 * 60); // 30 minutes
+            if (user != null) {
+                HttpSession session = request.getSession();
+                session.setAttribute("user", user);
+                session.setAttribute("userId", user.getId());
+                session.setAttribute("userRole", user.getRole());
+                session.setMaxInactiveInterval(30 * 60);
 
-            if ("on".equals(rememberMe)) {
-                Cookie userCookie = new Cookie("userEmail", email);
-                userCookie.setMaxAge(7 * 24 * 60 * 60); // 7 days
-                response.addCookie(userCookie);
+                response.sendRedirect("dashboard.jsp");
+            } else {
+                request.setAttribute("error", "Email ou mot de passe incorrect");
+                request.getRequestDispatcher("login.jsp").forward(request, response);
             }
-
-            redirectToDashboard(response, user.getRole());
-        } else {
-            request.setAttribute("error", "Email ou mot de passe incorrect");
+        } catch (Exception e) {
+            request.setAttribute("error", "Erreur lors de la connexion: " + e.getMessage());
             request.getRequestDispatcher("login.jsp").forward(request, response);
-        }
-    }
-
-    private void redirectToDashboard(HttpServletResponse response, Role role) throws IOException {
-        switch (role) {
-            case MEDECIN_GENERALISTE:
-                response.sendRedirect("generaliste");
-                break;
-            case MEDECIN_SPECIALISTE:
-                response.sendRedirect("specialiste");
-                break;
-            case INFIRMIER:
-                response.sendRedirect("infirmier");
-                break;
-            case ADMIN:
-                response.sendRedirect("admin");
-                break;
-            default:
-                response.sendRedirect("index.jsp");
         }
     }
 }
