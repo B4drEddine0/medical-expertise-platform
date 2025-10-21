@@ -1,7 +1,6 @@
 package com.example.newdoctorapp.Controller;
 
-import com.example.newdoctorapp.Model.Role;
-import com.example.newdoctorapp.Model.User;
+import com.example.newdoctorapp.Model.*;
 import com.example.newdoctorapp.Service.AuthenticationService;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -35,37 +34,32 @@ public class SignUpServlet extends HttpServlet {
 
         try {
             Role role = Role.valueOf(roleStr);
-
-            // Create appropriate user object based on role
             User user;
             switch (role) {
                 case MEDECIN_GENERALISTE:
-                    user = new com.example.newdoctorapp.Model.MedecinGeneraliste();
+                    user = new MedecinGeneraliste();
                     break;
                 case MEDECIN_SPECIALISTE:
-                    user = new com.example.newdoctorapp.Model.MedecinSpecialiste();
+                    user = new MedecinSpecialiste();
                     if (specialiteStr != null && !specialiteStr.isEmpty()) {
-                        // Convert String to Specialite enum
-                        com.example.newdoctorapp.Model.MedecinSpecialiste.Specialite specialite =
-                            com.example.newdoctorapp.Model.MedecinSpecialiste.Specialite.valueOf(specialiteStr);
-                        ((com.example.newdoctorapp.Model.MedecinSpecialiste) user).setSpecialite(specialite);
+
+                        MedecinSpecialiste.Specialite specialite = MedecinSpecialiste.Specialite.valueOf(specialiteStr);
+                        ((MedecinSpecialiste) user).setSpecialite(specialite);
                     }
                     break;
                 case INFIRMIER:
-                    user = new com.example.newdoctorapp.Model.Infirmier();
+                    user = new Infirmier();
                     break;
                 default:
                     throw new IllegalArgumentException("Invalid role");
             }
 
-            // Set common user properties
             user.setNom(nom);
             user.setPrenom(prenom);
             user.setEmail(email);
             user.setPassword(password);
             user.setRole(role);
 
-            // Register the user (password will be hashed in AuthenticationService)
             User registeredUser = authService.register(user);
 
             HttpSession session = request.getSession();

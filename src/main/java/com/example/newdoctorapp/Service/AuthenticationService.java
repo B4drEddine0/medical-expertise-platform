@@ -35,7 +35,7 @@ public class AuthenticationService {
             throw new RuntimeException("Email already exists");
         }
 
-        // Hash the password before saving
+
         String hashedPassword = BCrypt.hashpw(user.getPassword(), BCrypt.gensalt());
         user.setPassword(hashedPassword);
 

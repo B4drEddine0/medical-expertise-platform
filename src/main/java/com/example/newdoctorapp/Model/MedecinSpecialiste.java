@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 public class MedecinSpecialiste extends User {
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 30)
     private Specialite specialite;
 
     @Column

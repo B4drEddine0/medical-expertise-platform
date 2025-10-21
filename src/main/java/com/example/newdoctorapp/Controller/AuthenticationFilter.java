@@ -57,11 +57,10 @@ public class AuthenticationFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
-        // Initialization logic if needed
     }
 
     @Override
     public void destroy() {
-        // Cleanup logic if needed
+
     }
 }
